@@ -1,11 +1,10 @@
 
-name: Build and Push Docker Image
+name: My First CI Pipeline
 
 on:
   push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   build:
@@ -15,17 +14,13 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Login to Docker Hub
-        if: github.event_name == 'push'
-        uses: docker/login-action@v3
+      - name: Check Node.js version
+        uses: actions/setup-node@v4
         with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
+          node-version: 22
 
-      - name: Build and Push Docker Image
-        if: github.event_name == 'push'
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true
-          tags: deenakumari/devops-lecture08:latest
+      - name: Check application
+        run: node --check app.js
+
+      - name: Show success message
+        run: echo "Pipeline completed successfully!"
